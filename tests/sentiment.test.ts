@@ -206,6 +206,10 @@ describe('scoreHeadline', () => {
 });
 
 describe('summariseTone', () => {
+  it('gives full weight when all eight retrieved headlines are directional', () => {
+    expect(summariseTone(Array(8).fill(1), 8).score).toBe(1);
+  });
+
   /** One article used to produce a confident positive label. */
   it('reports no tone at all from a single article', () => {
     const reading = summariseTone([0.7], 1);

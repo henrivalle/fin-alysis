@@ -353,7 +353,7 @@ export interface ToneReading {
  * pulled the mean to near zero and reported neutral, implying the coverage had
  * been read and found balanced when in practice two articles out of eight had
  * said anything. The direction is therefore taken from the headlines that carry
- * one, and only once at least half of them do.
+ * one, and only once at least three of them do.
  */
 export function summariseTone(scores: number[], articleCount: number): ToneReading {
   if (articleCount === 0) {
@@ -396,7 +396,7 @@ export function summariseTone(scores: number[], articleCount: number): ToneReadi
   const mean = directional.reduce((total, value) => total + value, 0) / directional.length;
   // Shrink toward zero in proportion to how much directional evidence there is,
   // so a thin read cannot land as hard as a well-sampled one.
-  const weight = Math.min(1, directional.length / (MIN_ARTICLES_FOR_TONE * 2));
+  const weight = Math.min(1, directional.length / MAX_ARTICLES);
   const adjusted = mean * weight;
 
   const tone = adjusted > 0.15 ? 'positive' : adjusted < -0.15 ? 'negative' : 'neutral';
