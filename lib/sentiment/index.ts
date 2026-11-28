@@ -88,6 +88,7 @@ const NEGATIVE_PHRASES = [
   // "shares hit a 6-year low" scored exactly zero before this.
   'year low', 'month low', 'week low', 'year lows', 'multi year low',
   'record loss', 'record decline', 'record losses',
+  'fine of', 'fines of', 'imposes fine', 'imposes a fine', 'imposed fine', 'imposed a fine',
   'crosses below', 'cross below', 'falls below', 'fell below', 'drops below',
   'slides below', 'slips below', 'trades below', 'traded below',
   'profit falls', 'profit fell', 'profit drops', 'profit decline', 'profit declined',
@@ -134,7 +135,7 @@ const POSITIVE_TERMS = [
 const NEGATIVE_TERMS = [
   'loss', 'losses', 'decline', 'declines', 'falls', 'fall', 'fell', 'weak',
   'weaker', 'miss', 'misses', 'downgrade', 'downgraded', 'probe', 'investigation',
-  'fraud', 'penalty', 'fine', 'fines', 'lawsuit', 'default', 'layoff', 'layoffs',
+  'fraud', 'penalty', 'fined', 'lawsuit', 'default', 'layoff', 'layoffs',
   'shutdown', 'halt', 'halts', 'slash', 'warning', 'warns', 'resigns', 'resigned',
   'bankruptcy', 'scam', 'crash', 'crashes', 'slump', 'selloff', 'lows', 'tumble',
   'tumbles', 'plunge', 'plunges', 'plummet', 'plummets', 'slip', 'slips',
@@ -280,6 +281,21 @@ export function parseRssFeed(xml: string): ParsedArticle[] {
   return articles;
 }
 
+function withoutCompanyNames(text: string, company: CompanyMatcherInput): string {
+  const name = company.companyName ?? '';
+  const aliases = [name, name.replace(LEGAL_SUFFIX, ''), ...(company.aliases ?? [])]
+    .map((alias) => alias.trim())
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length);
+  for (const alias of aliases) {
+    const phrase = alias.split(/\s+/).map(escapeRegExp).join('\\s+');
+    const pattern = new RegExp(`(?<![a-z0-9])${phrase}(?![a-z0-9])`, 'gi');
+    // Use a neutral placeholder to preserve the scorer's three-word negation window.
+    text = text.replace(pattern, ' company ');
+  }
+  return text;
+}
+
 /**
  * Score a headline on a -1 to 1 scale.
  *
@@ -292,7 +308,8 @@ export function parseRssFeed(xml: string): ParsedArticle[] {
  * profit rise and a catastrophic collapse both saturate. Intensity is not
  * recoverable from a word list, and is not claimed here.
  */
-export function scoreHeadline(text: string): number {
+export function scoreHeadline(headline: string, company?: CompanyMatcherInput | null): number {
+  const text = company ? withoutCompanyNames(headline, company) : headline;
   let score = 0;
   let hits = 0;
   /** Ranges already scored by a phrase, so their words are not counted twice. */
@@ -305,9 +322,6 @@ export function scoreHeadline(text: string): number {
     while ((match = pattern.exec(text)) !== null) {
       const start = match.index;
       if (claimed.some(([from, to]) => start >= from && start < to)) continue;
-      claimed.push([start, start + match[0].length]);
-      hits += 1;
-
       const before = text
         .slice(Math.max(0, start - 40), start)
         .toLowerCase()
@@ -315,6 +329,11 @@ export function scoreHeadline(text: string): number {
         .filter(Boolean)
         .slice(-3);
 
+      if (/^tanks?$/i.test(match[0]) && ['think', 'fuel', 'storage'].includes(before.at(-1) ?? '')) {
+        continue;
+      }
+      claimed.push([start, start + match[0].length]);
+      hits += 1;
       const negated = before.some((word) => NEGATORS.includes(word));
       score += negated ? -sign * NEGATED_WEIGHT : sign;
     }
@@ -500,7 +519,7 @@ type CachedNews = {
   state: CompanyNewsResult['state'];
 };
 
-const newsCacheKey = (symbol: string) => `news_v2_${symbol.toUpperCase()}`;
+const newsCacheKey = (symbol: string) => `news_v3_${symbol.toUpperCase()}`;
 
 function buildProvenance(params: {
   cacheHit: boolean;
@@ -627,7 +646,7 @@ export async function getNews(context: CompanyContext): Promise<CompanyNewsResul
       link: article.link,
       pubDate: article.pubDate,
       source: article.source,
-      sentimentScore: scoreHeadline(article.title),
+      sentimentScore: scoreHeadline(article.title, context),
       synthetic: false,
     });
   }

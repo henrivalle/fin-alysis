@@ -142,6 +142,24 @@ describe('parseRssFeed', () => {
 });
 
 describe('scoreHeadline', () => {
+  it('ignores company names and explicit aliases when scoring market terms', () => {
+    const company = { symbol: 'FINEORG', companyName: 'Fine Organic Industries Ltd', aliases: ['Fine Organic', 'Growth Co'] };
+    expect(scoreHeadline('Fine Organic Industries schedules a board meeting', company)).toBe(0);
+    expect(scoreHeadline('Fine Organic posts a loss', company)).toBeLessThan(0);
+    expect(scoreHeadline('Growth Co schedules a board meeting', company)).toBe(0);
+    expect(scoreHeadline('Growth Company publishes its results', company)).toBeGreaterThan(0);
+  });
+
+  it.each(['Fine print in the filing', 'Think tank releases its report', 'Fuel tanks inspected', 'Storage tank planned'])(
+    'ignores non-directional occurrences in %s',
+    (headline) => expect(scoreHeadline(headline)).toBe(0),
+  );
+
+  it.each(['Company fined by regulator', 'Regulator imposes fine on company', 'Company faces fine of Rs 3 crore', 'Shares tank after the announcement'])(
+    'preserves a negative score for %s',
+    (headline) => expect(scoreHeadline(headline)).toBeLessThan(0),
+  );
+
   it('scores a positive headline above a negative one', () => {
     expect(scoreHeadline('Company posts record profit and raises dividend')).toBeGreaterThan(0);
     expect(scoreHeadline('Company faces probe and posts a loss')).toBeLessThan(0);
