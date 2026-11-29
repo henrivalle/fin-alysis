@@ -89,6 +89,8 @@ const NEGATIVE_PHRASES = [
   'year low', 'month low', 'week low', 'year lows', 'multi year low',
   'record loss', 'record decline', 'record losses',
   'fine of', 'fines of', 'imposes fine', 'imposes a fine', 'imposed fine', 'imposed a fine',
+  'slaps fine', 'slaps a fine', 'pays fine', 'pays a fine', 'faces fine', 'faces a fine',
+  'levies fine', 'levies a fine',
   'crosses below', 'cross below', 'falls below', 'fell below', 'drops below',
   'slides below', 'slips below', 'trades below', 'traded below',
   'profit falls', 'profit fell', 'profit drops', 'profit decline', 'profit declined',
@@ -135,7 +137,7 @@ const POSITIVE_TERMS = [
 const NEGATIVE_TERMS = [
   'loss', 'losses', 'decline', 'declines', 'falls', 'fall', 'fell', 'weak',
   'weaker', 'miss', 'misses', 'downgrade', 'downgraded', 'probe', 'investigation',
-  'fraud', 'penalty', 'fined', 'lawsuit', 'default', 'layoff', 'layoffs',
+  'fraud', 'penalty', 'fined', 'fines', 'lawsuit', 'default', 'layoff', 'layoffs',
   'shutdown', 'halt', 'halts', 'slash', 'warning', 'warns', 'resigns', 'resigned',
   'bankruptcy', 'scam', 'crash', 'crashes', 'slump', 'selloff', 'lows', 'tumble',
   'tumbles', 'plunge', 'plunges', 'plummet', 'plummets', 'slip', 'slips',

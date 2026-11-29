@@ -160,6 +160,17 @@ describe('scoreHeadline', () => {
     (headline) => expect(scoreHeadline(headline)).toBeLessThan(0),
   );
 
+  it.each([
+    'SEBI fines Infosys',
+    'RBI fines HDFC Bank',
+    'Regulator slaps a fine on the company',
+    'Company pays a fine after review',
+    'Company faces a fine after review',
+    'Regulator levies a fine on the company',
+  ])('recognizes a regulatory penalty in %s', (headline) => {
+    expect(scoreHeadline(headline)).toBeLessThan(0);
+  });
+
   it('scores a positive headline above a negative one', () => {
     expect(scoreHeadline('Company posts record profit and raises dividend')).toBeGreaterThan(0);
     expect(scoreHeadline('Company faces probe and posts a loss')).toBeLessThan(0);
