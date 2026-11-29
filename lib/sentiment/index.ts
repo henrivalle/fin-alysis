@@ -91,6 +91,8 @@ const NEGATIVE_PHRASES = [
   'fine of', 'fines of', 'imposes fine', 'imposes a fine', 'imposed fine', 'imposed a fine',
   'slaps fine', 'slaps a fine', 'pays fine', 'pays a fine', 'faces fine', 'faces a fine',
   'levies fine', 'levies a fine',
+  // Indian outlets usually put the amount first: "imposes Rs 10 lakh fine on".
+  'fine on', 'lakh fine', 'crore fine',
   'crosses below', 'cross below', 'falls below', 'fell below', 'drops below',
   'slides below', 'slips below', 'trades below', 'traded below',
   'profit falls', 'profit fell', 'profit drops', 'profit decline', 'profit declined',

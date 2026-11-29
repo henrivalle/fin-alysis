@@ -171,6 +171,14 @@ describe('scoreHeadline', () => {
     expect(scoreHeadline(headline)).toBeLessThan(0);
   });
 
+  it.each([
+    'SEBI imposes Rs 10 lakh fine on brokerage',
+    'NGT imposes Rs 5 crore fine on company',
+    'RBI imposes Rs 2.5 crore fine on lender',
+  ])('recognizes a penalty with the amount before "fine" in %s', (headline) => {
+    expect(scoreHeadline(headline)).toBeLessThan(0);
+  });
+
   it('scores a positive headline above a negative one', () => {
     expect(scoreHeadline('Company posts record profit and raises dividend')).toBeGreaterThan(0);
     expect(scoreHeadline('Company faces probe and posts a loss')).toBeLessThan(0);
